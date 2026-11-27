@@ -71,3 +71,10 @@ def test_bind_resolves_lazily_and_unbind_restores():
         host.unbind()
     with pytest.raises(KeyError):
         host.bind(ingen_modul=object())
+
+
+def test_check_compat_accepts_the_same_major_and_refuses_others():
+    host.check_compat(f"{host.REQUIRES_CONTRACT_MAJOR}.7.3")
+    for bad in (f"{host.REQUIRES_CONTRACT_MAJOR + 1}.0.0", "0.9.0", "x"):
+        with pytest.raises(RuntimeError):
+            host.check_compat(bad)
