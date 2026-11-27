@@ -11,7 +11,7 @@ from drivers import host
 ROOT = Path(__file__).resolve().parents[1]
 DRIVERS = ROOT / "drivers"
 FILES = sorted(p for p in DRIVERS.glob("*.py") if p.name not in ("__init__.py", "host.py"))
-ALLOWED_EXTERNAL = {"requests", "paho", "pymodbus"}          # beroenden som Core redan installerar åt drivrutinerna
+ALLOWED_EXTERNAL = {"requests", "paho", "pymodbus", "lupa", "websocket", "cryptography"}          # beroenden som Core redan installerar åt drivrutinerna
 ENGINE_MODULES = set(host.SURFACE)                           # det som Core binder: får bara nås via värden
 
 
