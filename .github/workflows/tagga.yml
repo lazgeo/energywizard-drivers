@@ -1,0 +1,49 @@
+name: tagga
+# Taggar och släpper en ny version när VERSION höjs i main. Core (murre87/energywizard) hämtar sedan taggen med
+# python scripts/sync_drivers.py --bump vX.Y.Z. Finns taggen redan händer ingenting, så en vanlig merge utan höjd
+# version taggar inte om något.
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tagga
+  cancel-in-progress: false
+jobs:
+  tagga:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Testerna först
+        run: |
+          pip install -r requirements-test.txt
+          python -m pytest -q
+      - name: Läs versionen
+        id: v
+        run: |
+          v="$(tr -d '[:space:]' < VERSION)"
+          if ! printf '%s' "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "VERSION måste vara X.Y.Z, är '$v'" >&2
+            exit 1
+          fi
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+      - name: Tagga och släpp
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "$TAG finns redan, inget att göra."
+            exit 0
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes

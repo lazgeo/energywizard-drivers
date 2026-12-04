@@ -13,7 +13,7 @@ Det här är steg 5c av uppdelningen av EnergyWizard (planen finns i Core: `docs
 ## Att ändra en drivrutin
 
 1. Ändra här, med test. CI måste vara grön.
-2. Ta en ny tagg (`vX.Y.Z`).
+2. Höj `VERSION` (X.Y.Z), i samma PR eller en egen. När den är mergad till main kör flödet `tagga` testerna och skapar taggen `vX.Y.Z` och en release. Ingen behöver tagga för hand.
 3. Öppna en PR i Core som höjer versionen i `release-manifest.json` och kör `python scripts/sync_drivers.py` (hämtar den taggade versionen in i Core). Core:s CI kör hela testsviten mot den nya versionen.
 
 En ändring räknas som levererad först när Core-PR:en är mergad. Behöver en ändring både en ny värdfunktion i Core och en drivrutin: lägg först till värdfunktionen i Core (valfri, bakåtkompatibel), därefter använder drivrutinen den.
